@@ -95,9 +95,14 @@ Agent-owned concepts:
   signals into the system prompt)
 - The Agent Tool registry (the Agent Tools the agent may call — see
   **Agent Tool**, distinct from **Tool**)
+- The Skill registry (the on-demand **Skills** the agent may load — see
+  **Skill**)
+- The Provider Profile & model router (BYOK credentials, abstract model
+  slots, and failover — see **Provider Profile**)
 - AgentConversation (the persisted thread per Goal)
 - Agent Memory (free-form facts the agent stores about the user,
   pack-agnostic — currently `CoachMemory`)
+- The optional per-user **Computer** runtime (see **Computer**)
 
 The Agent is what makes Coach holistic in practice. Packs publish
 facts in isolation; the Agent is the only thing that sees the whole
@@ -134,6 +139,55 @@ An **LLM-callable function** the Agent invokes mid-conversation —
 `ReadBudget`, `CreateAction`, `ShareViaEmail`. Invisible to the user;
 the user sees only its effect. Registered in the Agent layer
 (`CoachAgent`), distinct from the user-facing **Tool**.
+
+An Agent Tool with external side effects or irreversible state changes
+may require **Human-in-the-Loop Approval** before executing — pausing
+the turn until the user explicitly approves, edits, or denies it in the
+Workspace (see [ADR 0010](docs/adr/0010-human-in-the-loop-tool-approvals.md)).
+
+## Skill
+
+An **on-demand coaching playbook** the Agent loads mid-conversation via
+`LoadSkill` only when a task matches its description — for example,
+Finance's budget-reading and invoice-analysis rules, or an onboarding
+guide.
+
+Skills keep the baseline system prompt small by moving situational
+procedures out of every turn. Like Tools and Agent Tools, Domain Packs
+self-register their Skills into the Agent's `SkillRegistry` from their
+ServiceProvider (see [ADR 0009](docs/adr/0009-progressive-disclosure-agent-skills.md)).
+
+*(Not to be confused with developer/coding-agent skills in `.agents/skills/`,
+which guide engineering tools working on this repository rather than the
+Coach product agent.)*
+
+## Provider Profile
+
+A user's (or instance's) **BYOK LLM configuration**: an encrypted API
+key / endpoint for a supported provider (Gemini, Anthropic, OpenAI,
+OpenRouter, Ollama, OpenAI-compatible), model choices for Coach's
+abstract slots (`interactive` and `background`), and a failover priority
+order.
+
+Coach never hardcodes a single LLM vendor; the Agent resolves providers
+at runtime per user, falling back to instance `.env` defaults when a
+user has not configured BYOK keys (see
+[ADR 0008](docs/adr/0008-abstract-model-providers-byok-and-failover.md)).
+
+## Computer
+
+An **isolated, per-user execution environment** (shell, persistent
+workspace filesystem, and Linux browser) that the Agent can operate on
+the user's behalf through Computer Agent Tools. A Computer **never**
+executes on the Coach application server and is **never** shared across
+users.
+
+A user either connects their own VPS (a hardened Docker container
+accessed over SSH with a per-user keypair) or uses a managed Coach Cloud
+sandbox running the same Linux container image — both hidden behind one
+`ComputerDriver` contract and gated by the Workspace's approval and
+interactive browser-handoff flow (see
+[ADR 0011](docs/adr/0011-agent-computer-isolated-execution-runtime.md)).
 
 ## Workspace
 

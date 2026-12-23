@@ -8,12 +8,14 @@ up for re-debate per task.
 
 - Read `CONTEXT.md` before naming or designing features — its terms
   (`Domain Pack`, `Goal`, `Action`, `Signal`, `Agent`, `Tool` vs
-  `Agent Tool`, `Workspace`, `Core`) are canonical.
-- Architectural decisions live in `docs/adr/` (0001–0007). Respect layer
+  `Agent Tool`, `Skill`, `Provider Profile`, `Computer`, `Workspace`,
+  `Core`) are canonical.
+- Architectural decisions live in `docs/adr/` (0001–0011; check status
+  headers for Accepted vs Proposed). Respect layer
   boundaries: Domain Packs (`app/Domains/<Pack>/`) never import each
   other directly; Packs publish Signals and self-register Tools, Agent
-  Tools, Tips, and Placeholders into Core/Agent catalogs; the Agent
-  lives in `app/Agent/`; Core stays in idiomatic Laravel paths.
+  Tools, Skills, Tips, and Placeholders into Core/Agent catalogs; the
+  Agent lives in `app/Agent/`; Core stays in idiomatic Laravel paths.
 
 ## Branching
 
