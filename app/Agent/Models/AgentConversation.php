@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
  * Read-side model on top of the laravel/ai-managed agent_conversations
@@ -23,7 +24,8 @@ class AgentConversation extends Model
 
     protected $fillable = [
         'id',
-        'user_id',
+        'participant_type',
+        'participant_id',
         'goal_id',
         'title',
     ];
@@ -34,15 +36,26 @@ class AgentConversation extends Model
         // to the authenticated user. Console / webhook code paths login the
         // user first so this scope kicks in there too.
         static::addGlobalScope('owner', function (Builder $query) {
-            if ($userId = auth()->id()) {
-                $query->where("{$query->getModel()->getTable()}.user_id", $userId);
+            $table = $query->getModel()->getTable();
+
+            if ($user = auth()->user()) {
+                $query->where("{$table}.participant_type", $user->getMorphClass())
+                    ->where("{$table}.participant_id", $user->getKey());
+            } elseif ($userId = auth()->id()) {
+                $query->where("{$table}.participant_type", (new User)->getMorphClass())
+                    ->where("{$table}.participant_id", $userId);
             }
         });
     }
 
+    public function participant(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'participant_id');
     }
 
     public function goal(): BelongsTo

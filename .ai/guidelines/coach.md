@@ -26,7 +26,7 @@ up for re-debate per task.
 ## TDD is mandatory for new features
 
 - Write tests first, watch them fail, then implement until green.
-- Use **Pest** (this project uses Pest 4, not raw PHPUnit).
+- Use **Pest** (this project uses Pest 5, not raw PHPUnit).
 - Cover happy path + at least one failure path + edge cases that
   matter to the feature (multi-tenant isolation, locale, time zones,
   network failures, etc.).

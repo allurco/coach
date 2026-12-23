@@ -28,7 +28,8 @@ function seedConversation(int $userId, string $title): string
     $id = (string) Str::uuid();
     DB::table('agent_conversations')->insert([
         'id' => $id,
-        'user_id' => $userId,
+        'participant_type' => (new User)->getMorphClass(),
+        'participant_id' => $userId,
         'title' => $title,
         'created_at' => now(),
         'updated_at' => now(),

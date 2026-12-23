@@ -78,7 +78,8 @@ class CoachReplyProcessor
         $clean = trim($clean);
 
         return DB::table('agent_conversations')
-            ->where('user_id', $user->id)
+            ->where('participant_type', $user->getMorphClass())
+            ->where('participant_id', $user->getKey())
             ->where('title', 'like', '%'.mb_substr($clean, 0, 40).'%')
             ->orderByDesc('updated_at')
             ->value('id');

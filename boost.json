@@ -1,7 +1,7 @@
 {
     "agents": [
         "claude_code",
-        "gemini"
+        "antigravity"
     ],
     "cloud": false,
     "guidelines": true,
@@ -9,11 +9,12 @@
     "nightwatch": false,
     "sail": false,
     "skills": [
+        "infer-conventions",
         "ai-sdk-development",
         "laravel-best-practices",
+        "testing-best-practices",
         "fluxui-development",
         "livewire-development",
-        "pest-testing",
         "tailwindcss-development"
     ]
 }

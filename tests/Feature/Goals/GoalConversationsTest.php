@@ -10,7 +10,8 @@ function seedGoalConversation(int $userId, int $goalId, string $title, ?string $
     $id = (string) Str::uuid();
     DB::table('agent_conversations')->insert([
         'id' => $id,
-        'user_id' => $userId,
+        'participant_type' => (new User)->getMorphClass(),
+        'participant_id' => $userId,
         'goal_id' => $goalId,
         'title' => $title,
         'created_at' => $updatedAt ?? now(),

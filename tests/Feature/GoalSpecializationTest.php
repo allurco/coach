@@ -170,7 +170,8 @@ it('auto-resolves the active goal from a continued conversation’s goal_id', fu
     $convId = (string) Str::uuid();
     DB::table('agent_conversations')->insert([
         'id' => $convId,
-        'user_id' => $this->user->id,
+        'participant_type' => $this->user->getMorphClass(),
+        'participant_id' => $this->user->id,
         'goal_id' => $finance->id,
         'title' => 'Past finance chat',
         'created_at' => now(),
