@@ -1,8 +1,22 @@
+<laravel-boost-guidelines>
+=== .ai/coach rules ===
+
 # Coach. — Project rules
 
 These are project-specific rules that take precedence over the Laravel
 Boost guidelines below. They reflect choices already made and are not
 up for re-debate per task.
+
+## Architecture & Domain Glossary
+
+- Read `CONTEXT.md` before naming or designing features — its terms
+  (`Domain Pack`, `Goal`, `Action`, `Signal`, `Agent`, `Tool` vs
+  `Agent Tool`, `Workspace`, `Core`) are canonical.
+- Architectural decisions live in `docs/adr/` (0001–0007). Respect layer
+  boundaries: Domain Packs (`app/Domains/<Pack>/`) never import each
+  other directly; Packs publish Signals and self-register Tools, Agent
+  Tools, Tips, and Placeholders into Core/Agent catalogs; the Agent
+  lives in `app/Agent/`; Core stays in idiomatic Laravel paths.
 
 ## Branching
 
@@ -45,8 +59,10 @@ up for re-debate per task.
 
 ## Multi-tenancy
 
-- This app is multi-tenant via row-level scoping on `Action` and
-  `CoachMemory` (global scope `owner` filters by `auth()->id()`).
+- This app is multi-tenant via row-level scoping on user-owned models
+  (`Action`, `Goal`, `Contact`, `CoachMemory`, `AgentConversation`,
+  `Domains\Finance\Models\Budget` — global scope `owner` filters by
+  `auth()->id()`).
 - Any new model that holds user-specific data MUST add the same
   global scope and `user_id` foreign key.
 - Console commands and webhook controllers must call
@@ -59,15 +75,13 @@ up for re-debate per task.
 ## Pre-commit checklist
 
 1. `vendor/bin/pint --dirty --format agent` — format only what changed.
-2. `./vendor/bin/pest --compact` — entire suite green.
+2. `./vendor/bin/pest --compact` — entire suite green (and verify with
+   `APP_LOCALE=en ./vendor/bin/pest --compact` when touching copy/tests).
 3. If you added/changed user-facing copy: confirm both `lang/pt_BR/`
    and `lang/en/` files were updated.
 4. If you added a new model with user data: confirm global scope is
    in place and isolation tests exist.
 
----
-
-<laravel-boost-guidelines>
 === foundation rules ===
 
 # Laravel Boost Guidelines
@@ -180,13 +194,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 # Deployment
 
 - Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-
-=== herd rules ===
-
-# Laravel Herd
-
-- The application is served by Laravel Herd at `https?://[kebab-case-project-dir].test`. Use the `get-absolute-url` tool to generate valid URLs. Never run commands to serve the site. It is always available.
-- Use the `herd` CLI to manage services, PHP versions, and sites (e.g. `herd sites`, `herd services:start <service>`, `herd php:list`). Run `herd list` to discover all available commands.
 
 === tests rules ===
 

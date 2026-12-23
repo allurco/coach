@@ -1,0 +1,6 @@
+{
+  "name": "coach-boost",
+  "displayName": "Coach Laravel Boost",
+  "version": "1.0.0",
+  "description": "Connects Antigravity to this Coach workspace's Laravel Boost MCP server for schema inspection, read-only SQL queries, logs, URLs, and versioned Laravel docs."
+}

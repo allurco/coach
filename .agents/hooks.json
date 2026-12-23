@@ -1,0 +1,30 @@
+{
+  "git-guardrails": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "php ./hooks/git-guardrails.php",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "pint-format": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "php ./hooks/pint-format.php",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
