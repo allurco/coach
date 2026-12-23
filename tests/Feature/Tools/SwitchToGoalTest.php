@@ -17,7 +17,8 @@ function seedConv(int $userId, ?int $goalId = null): string
     $id = (string) Str::uuid();
     DB::table('agent_conversations')->insert([
         'id' => $id,
-        'user_id' => $userId,
+        'participant_type' => (new User)->getMorphClass(),
+        'participant_id' => $userId,
         'goal_id' => $goalId,
         'title' => 'Test',
         'created_at' => now(),

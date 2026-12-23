@@ -20,7 +20,8 @@ it('drops a stale conversationId when its goal differs from activeGoalId', funct
     $staleConvId = (string) Str::uuid();
     DB::table('agent_conversations')->insert([
         'id' => $staleConvId,
-        'user_id' => $this->user->id,
+        'participant_type' => $this->user->getMorphClass(),
+        'participant_id' => $this->user->id,
         'goal_id' => $finance->id,
         'title' => 'Stale finance chat',
         'created_at' => now(),
@@ -60,7 +61,8 @@ it('keeps the conversationId when the conversation already lives in the active g
     $convId = (string) Str::uuid();
     DB::table('agent_conversations')->insert([
         'id' => $convId,
-        'user_id' => $this->user->id,
+        'participant_type' => $this->user->getMorphClass(),
+        'participant_id' => $this->user->id,
         'goal_id' => $finance->id,
         'title' => 'Right-goal chat',
         'created_at' => now(),

@@ -122,8 +122,10 @@ class CoachAgent implements Agent, Conversational, HasTools
      */
     protected function resolveUser(): ?User
     {
-        if (isset($this->user) && $this->user instanceof User) {
-            return $this->user;
+        $participant = $this->conversationParticipant();
+
+        if ($participant instanceof User) {
+            return $participant;
         }
 
         $id = auth()->id();

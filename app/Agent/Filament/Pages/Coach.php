@@ -550,11 +550,12 @@ class Coach extends Page implements HasForms
 
     public function loadConversation(string $id): void
     {
-        $userId = auth()->id();
+        $user = auth()->user();
 
-        $exists = DB::table('agent_conversations')
+        $exists = $user !== null && DB::table('agent_conversations')
             ->where('id', $id)
-            ->where('user_id', $userId)
+            ->where('participant_type', $user->getMorphClass())
+            ->where('participant_id', $user->getKey())
             ->exists();
 
         if (! $exists) {

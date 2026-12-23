@@ -20,9 +20,12 @@ beforeEach(function () {
 function seedDeferredConversation(int $userId, int $goalId, array $messages): string
 {
     $convId = (string) Str::ulid();
+    $participantType = (new User)->getMorphClass();
+
     DB::table('agent_conversations')->insert([
         'id' => $convId,
-        'user_id' => $userId,
+        'participant_type' => $participantType,
+        'participant_id' => $userId,
         'goal_id' => $goalId,
         'title' => 'seeded',
         'created_at' => now(),
@@ -30,19 +33,30 @@ function seedDeferredConversation(int $userId, int $goalId, array $messages): st
     ]);
 
     foreach ($messages as $i => $m) {
+        $steps = $m['role'] === 'assistant'
+            ? json_encode([[
+                'content' => $m['content'],
+                'tool_calls' => [],
+                'reasoning' => '',
+                'replay_blocks' => [],
+                'provider_tool_calls' => [],
+            ]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+            : '[]';
+
         DB::table('agent_conversation_messages')->insert([
             'id' => (string) Str::ulid(),
             'conversation_id' => $convId,
-            'user_id' => $userId,
+            'participant_type' => $participantType,
+            'participant_id' => $userId,
             'agent' => 'coach',
             'role' => $m['role'],
             'content' => $m['content'],
             'content_html' => $m['content_html'] ?? null,
             'attachments' => '[]',
-            'tool_calls' => '[]',
-            'tool_results' => '[]',
+            'steps' => $steps,
             'usage' => '{}',
             'meta' => '{}',
+            'status' => 'completed',
             'created_at' => now()->addSeconds($i),
             'updated_at' => now()->addSeconds($i),
         ]);

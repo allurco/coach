@@ -90,23 +90,23 @@ function removeDirectoryRecursive(string $dir): void
     @rmdir($dir);
 }
 
-it('keeps Boost guidelines synced between GEMINI.md and CLAUDE.md without duplicate AGENTS.md', function () {
+it('keeps Boost guidelines synced between AGENTS.md and CLAUDE.md without duplicate GEMINI.md', function () {
     $boost = json_decode((string) file_get_contents(base_path('boost.json')), true);
 
-    expect($boost['agents'])->toBe(['claude_code', 'gemini'])
-        ->and(file_exists(base_path('AGENTS.md')))->toBeFalse()
+    expect($boost['agents'])->toBe(['claude_code', 'antigravity'])
+        ->and(file_exists(base_path('GEMINI.md')))->toBeFalse()
         ->and(is_dir(base_path('.junie')))->toBeFalse()
         ->and(file_exists(base_path('.ai/guidelines/coach.md')))->toBeTrue();
 
-    $gemini = (string) file_get_contents(base_path('GEMINI.md'));
+    $agents = (string) file_get_contents(base_path('AGENTS.md'));
     $claude = (string) file_get_contents(base_path('CLAUDE.md'));
 
-    expect($gemini)
+    expect($agents)
         ->toBe($claude)
         ->toContain('=== .ai/coach rules ===')
         ->toContain('CONTEXT.md')
         ->toContain('docs/adr/')
-        ->and(strlen($gemini))->toBeLessThan(24000);
+        ->and(strlen($agents))->toBeLessThan(24000);
 });
 
 it('configures a portable coach-boost workspace MCP plugin', function () {
