@@ -199,6 +199,20 @@ On desktop it's master–detail: a persistent Goals rail, the chat, and
 a right rail that opens the selected Tool. Same screen, two layouts at
 a breakpoint.
 
+## Secure Card
+
+A **write-only, encrypted credential card** used whenever a user saves a
+secret in Coach — BYOK LLM API keys, VPS SSH keys, service tokens, or
+domain-scoped site logins. Appears both in Settings and inline inside
+the Workspace chat when the Agent requests a missing credential.
+
+Plaintext secrets entered in a Secure Card are encrypted at rest and
+immediately cleared from Livewire state; the card collapses to a sealed
+summary (label, scope, masked suffix, Rotate/Revoke). **The Agent never
+sees plaintext secret values** — only opaque handles and metadata — and
+tool/Computer outputs are scrubbed before returning to the LLM (see
+[ADR 0012](docs/adr/0012-secure-credential-cards-and-secret-vault.md)).
+
 ## Core
 
 The universal, non-pluggable foundation. Owns the concepts every

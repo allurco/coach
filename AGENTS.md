@@ -11,9 +11,9 @@ up for re-debate per task.
 
 - Read `CONTEXT.md` before naming or designing features — its terms
   (`Domain Pack`, `Goal`, `Action`, `Signal`, `Agent`, `Tool` vs
-  `Agent Tool`, `Skill`, `Provider Profile`, `Computer`, `Workspace`,
-  `Core`) are canonical.
-- Architectural decisions live in `docs/adr/` (0001–0011; check status
+  `Agent Tool`, `Skill`, `Provider Profile`, `Computer`, `Secure Card`,
+  `Workspace`, `Core`) are canonical.
+- Architectural decisions live in `docs/adr/` (0001–0012; check status
   headers for Accepted vs Proposed). Respect layer
   boundaries: Domain Packs (`app/Domains/<Pack>/`) never import each
   other directly; Packs publish Signals and self-register Tools, Agent

@@ -260,9 +260,14 @@ Workspace link on email reply unless the user opted into `autonomous`).
    exist in production code (only `FakeComputerDriver` in `tests/`).
 2. **Zero Coach secrets inside the Computer**: the sandbox NEVER
    receives Coach's `.env`, DB credentials, `APP_KEY`, mail keys, or the
-   user's BYOK LLM keys (ADR 0008). Likewise, user passwords entered
-   during browser handoff stay inside the isolated browser session and
-   NEVER enter chat logs, `CoachMemory`, or LLM prompts.
+   user's BYOK LLM keys (ADR 0008). User credentials stored for
+   approved browser or CLI tasks use **Secure Cards**
+   ([ADR 0012](./0012-secure-credential-cards-and-secret-vault.md)) —
+   domain-pinned, injected server-side only after approval, scrubbed
+   from stdout/stderr before returning to the LLM, and never persisted
+   inside `/workspace` or chat history. Likewise, passwords entered
+   during interactive `noVNC` handoff stay inside the isolated browser
+   session and never enter chat logs, `CoachMemory`, or LLM prompts.
 3. **Never expose VNC publicly**: `noVNC` binds loopback-only and is
    started only for the TTL of an active authenticated handoff session.
 4. **Bounded outputs & timeouts**: `exec()` caps stdout + stderr (32 KB)

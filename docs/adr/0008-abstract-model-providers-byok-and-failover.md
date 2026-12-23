@@ -127,12 +127,15 @@ fails over to the next entry and dispatches `AgentFailedOver` /
 `ProviderFailedOver`, which Coach logs (never logging API keys) for
 observability.
 
-### 4. BYOK Management UI (Filament)
+### 4. BYOK Management UI (Filament & Secure Cards)
 
 Expose a user-scoped **AI Providers** settings page (accessible from the
-user menu, localized in both `pt_BR` and `en`):
+user menu, localized in both `pt_BR` and `en`) built on Coach's reusable
+**Secure Card** pattern ([ADR 0012](./0012-secure-credential-cards-and-secret-vault.md)):
 
-- Add / edit / reorder / enable / disable `UserAiProvider` profiles.
+- Add / edit / reorder / enable / disable `UserAiProvider` profiles,
+  backing secret storage through `SecureCredential` (write-only masked
+  inputs, encrypted via `SecretEncrypter`, audited on create/rotate/use/revoke).
 - API keys are write-only in the UI: after saving, show only a masked
   hint (e.g., `sk-ant-…9f2a`), never echo the plaintext secret back into
   Livewire payloads or HTML.
