@@ -21,6 +21,11 @@ use App\Agent\Tools\WebSearch;
 use App\Models\Goal;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Laravel\Ai\Attributes\CacheInstructions;
+use Laravel\Ai\Attributes\CacheToolDefinitions;
+use Laravel\Ai\Attributes\MaxSteps;
+use Laravel\Ai\Attributes\RepairToolCalls;
+use Laravel\Ai\Attributes\Timeout;
 use Laravel\Ai\Concerns\RemembersConversations;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
@@ -38,6 +43,11 @@ use Stringable;
  * and end-to-end-only testable. The builder is now unit-testable in
  * isolation; this class just composes.
  */
+#[RepairToolCalls]
+#[MaxSteps(10)]
+#[Timeout(120)]
+#[CacheInstructions]
+#[CacheToolDefinitions]
 class CoachAgent implements Agent, Conversational, HasTools
 {
     use Promptable, RemembersConversations;
