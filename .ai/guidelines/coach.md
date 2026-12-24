@@ -7,15 +7,18 @@ up for re-debate per task.
 ## Architecture & Domain Glossary
 
 - Read `CONTEXT.md` before naming or designing features — its terms
-  (`Domain Pack`, `Goal`, `Action`, `Signal`, `Agent`, `Tool` vs
-  `Agent Tool`, `Skill`, `Provider Profile`, `Computer`, `Secure Card`,
-  `Workspace`, `Core`) are canonical.
-- Architectural decisions live in `docs/adr/` (0001–0012; check status
+  (`Domain Pack`, `Goal`, `Action`, `Signal`, `Agent`, `Surface`,
+  `Tool` vs `Agent Tool`, `Skill`, `Provider Profile`, `Computer`,
+  `Secure Card`, `Workspace`, `Core`) are canonical.
+- Architectural decisions live in `docs/adr/` (0001–0013; check status
   headers for Accepted vs Proposed). Respect layer
-  boundaries: Domain Packs (`app/Domains/<Pack>/`) never import each
-  other directly; Packs publish Signals and self-register Tools, Agent
-  Tools, Skills, Tips, and Placeholders into Core/Agent catalogs; the
-  Agent lives in `app/Agent/`; Core stays in idiomatic Laravel paths.
+  boundaries: this Laravel repository is the headless, API-first Coach
+  Brain (the legacy Filament/Livewire UI is frozen — do not add new
+  product UI in Filament); Domain Packs (`app/Domains/<Pack>/`) never
+  import each other directly; Packs publish Signals and self-register
+  versioned `/api/v1/packs/<pack>/*` APIs, Tool Manifests, Agent Tools,
+  Skills, Tips, and Placeholders into Core/Agent catalogs; the Agent
+  lives in `app/Agent/`; Core stays in idiomatic Laravel paths.
 
 ## Branching
 
@@ -60,6 +63,7 @@ up for re-debate per task.
 
 - This app is multi-tenant via row-level scoping on user-owned models
   (`Action`, `Goal`, `Contact`, `CoachMemory`, `AgentConversation`,
+  `SecureCredential`, `UserAiProvider`, `UserSurface`,
   `Domains\Finance\Models\Budget` — global scope `owner` filters by
   `auth()->id()`).
 - Any new model that holds user-specific data MUST add the same
