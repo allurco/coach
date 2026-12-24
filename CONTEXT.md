@@ -6,9 +6,33 @@ this is a dictionary, not a spec.
 
 ## Coach
 
-The product. A holistic life-coaching platform that helps people unblock
-themselves and achieve their goals. Open-source (`allurco/coach`).
-Forkable. The agent/chat is one interface, not the product itself.
+The product. A holistic, liquid personal accountability platform that
+helps people unblock themselves and achieve their goals. Open-source
+(`allurco/coach`). Forkable. The Laravel application is the headless,
+API-first **Coach Brain**; chat is one capability, and each client or
+communications endpoint is a **Surface** (not the product itself).
+
+## Surface
+
+Any interface where the user's Coach Brain materializes — a Next.js Web
+app, native iOS/macOS/Windows/Linux apps, a coding agent via MCP, Email,
+WhatsApp, Telegram, a smart speaker, or a landline phone call. Avoid
+ambiguous terms like *Client* or *Channel*; use **Surface**.
+
+Every connected Surface is registered as a tenant-owned, revocable
+`UserSurface` record carrying a **trust level** (`trusted_visual`,
+`headless_authenticated`, `ambient_unverified`) and explicit
+**capabilities** (`text`, `audio`, `sse`, `approvals`, `secure_cards`,
+`browser_handoff`, `manage_connections`). Surfaces connect via **1-time
+pairing** so users never re-enter keys across devices.
+
+**Diligent Human Connection Invariant:** Connecting external apps
+(email, social networks, BYOK providers, Computer), saving or rotating
+**Secure Cards**, and authorizing high-impact **Approvable** actions
+strictly require a **Trusted Visual Surface**. Non-visual Surfaces
+(landline voice, speakers, email, coding agents) never handle secrets or
+app connections; they pause and escalate to a Trusted Visual Surface
+(see [ADR 0013](docs/adr/0013-headless-multi-surface-coach-brain.md)).
 
 ## Domain Pack
 
@@ -110,25 +134,31 @@ person at once.
 
 ## Tool
 
-A **workspace UI surface** the user opens — the Budget planner, the
-Plan, the Contacts manager. Tools are what the Workspace's tab bar
-(mobile) / right rail (desktop) shows, and what the **ToolRegistry**
-lists. A Tool is either **core** (applies to every Goal — Plan,
-Contacts) or **pack-contributed** (scoped to a Pack's Goals — Budget
-belongs to Finance). Each Pack may designate one **primary** Tool: the
-slot that sits next to Chat in the tab bar and changes with the active
-Goal's pack (Finance → Budget, a future Fitness pack → a workout Tool).
+A **deterministic, zero-token user-facing capability** the user opens in
+a Workspace — the Budget planner, the Plan, the Contacts manager. Tools
+are what a Visual Surface's Workspace tab bar / right rail shows, and
+what the core **ToolRegistry** advertises via the Tool Manifest API. A
+Tool is either **core** (applies to every Goal — Plan, Contacts) or
+**pack-contributed** (scoped to a Pack's Goals — Budget belongs to
+Finance). Each Pack may designate one **primary** Tool: the slot that
+sits next to Chat and changes with the active Goal's pack (Finance →
+Budget, a future Fitness pack → a workout Tool).
 
 Packs contribute Tools by self-registering into the core `ToolRegistry`
-from their ServiceProvider, the same self-registration pattern as
-Tips and commands (see [ADR 0006](docs/adr/0006-packs-self-register-into-core-catalogs.md)).
-A Tool is a self-contained Livewire component, so it can be embedded
-in the Workspace on mobile and desktop alike.
+from their ServiceProvider alongside their versioned pack JSON API
+(`/api/v1/packs/<pack>/*`) — the same self-registration pattern as Tips
+and commands (see [ADR 0006](docs/adr/0006-packs-self-register-into-core-catalogs.md)
+and [ADR 0013](docs/adr/0013-headless-multi-surface-coach-brain.md)).
+First-party Core and Finance Tools render with native views in Visual
+Surfaces, while community/marketplace Packs may ship an optional
+declarative UI schema so Visual Surfaces render them without an app
+binary update. (Legacy Livewire component metadata stays on the
+descriptor while the frozen Filament Workspace remains.)
 
 **Tool ≠ Agent Tool.** A Pack often ships both for the same area:
-Finance contributes a *Budget* **Tool** (the visible planner) and a
-*ReadBudget* **Agent Tool** (the invisible LLM function). They are
-different artifacts that may share a topic.
+Finance contributes a *Budget* **Tool** (the visible deterministic
+planner) and a *ReadBudget* **Agent Tool** (the invisible LLM function).
+They are different artifacts that may share a topic.
 
 "Tool Box" is **retired terminology** — it named the old standalone
 Filament pages (Plan/Goals/Contacts) that the Workspace replaces.
@@ -191,27 +221,31 @@ interactive browser-handoff flow (see
 
 ## Workspace
 
-The **per-Goal screen**: the chat plus that Goal's Tools. The user
-reaches a Workspace by selecting a Goal from the Goals start screen.
-On mobile the Workspace fills the screen and a bottom tab bar swaps
-between Chat and the Goal's Tools (drill in; go back to switch Goals).
-On desktop it's master–detail: a persistent Goals rail, the chat, and
-a right rail that opens the selected Tool. Same screen, two layouts at
-a breakpoint.
+The **per-Goal screen** rendered by a **Trusted Visual Surface**: the
+chat plus that Goal's deterministic **Tools**, driven by the Coach
+Brain API. The user reaches a Workspace by selecting a Goal from the
+Goals start screen. On mobile the Workspace fills the screen and a
+bottom tab bar swaps between Chat and the Goal's Tools; on desktop it's
+master–detail (Goals rail, chat, and Tool rail). The frozen legacy
+Filament/Livewire Workspace remains intact until the Next.js Web Surface
+reaches parity.
 
 ## Secure Card
 
-A **write-only, encrypted credential card** used whenever a user saves a
-secret in Coach — BYOK LLM API keys, VPS SSH keys, service tokens, or
-domain-scoped site logins. Appears both in Settings and inline inside
-the Workspace chat when the Agent requests a missing credential.
+A **write-only, encrypted credential card** rendered by a **Trusted
+Visual Surface** whenever a user saves a secret in Coach — BYOK LLM API
+keys, VPS SSH keys, service tokens, or domain-scoped site logins.
+Appears both in Settings and inline inside Workspace chat when the Agent
+emits a structured `RequestSecureCard` event.
 
-Plaintext secrets entered in a Secure Card are encrypted at rest and
-immediately cleared from Livewire state; the card collapses to a sealed
-summary (label, scope, masked suffix, Rotate/Revoke). **The Agent never
-sees plaintext secret values** — only opaque handles and metadata — and
+Plaintext secrets submitted through a Secure Card are encrypted at rest
+by the Coach Brain and never returned in API responses; the card
+collapses to a sealed summary (opaque `sec_...` handle, label, scope,
+masked suffix, Rotate/Revoke). **The Agent never sees plaintext secret
+values**, non-visual Surfaces can never create or read Secure Cards, and
 tool/Computer outputs are scrubbed before returning to the LLM (see
-[ADR 0012](docs/adr/0012-secure-credential-cards-and-secret-vault.md)).
+[ADR 0012](docs/adr/0012-secure-credential-cards-and-secret-vault.md)
+and [ADR 0013](docs/adr/0013-headless-multi-surface-coach-brain.md)).
 
 ## Core
 
@@ -223,6 +257,9 @@ whether the Agent is present:
 - The Goal (the focus area; pack identity via `Goal.label`)
 - The Action (commitments toward a Goal)
 - The Contact (people involved in the user's life)
+- The Surface registry and 1-time pairing (`UserSurface`)
+- The Secure Card secret vault (`SecureCredential`)
+- The Tool Manifest registry (`ToolRegistry`)
 - Locale infrastructure and the shared lang loader
 - Authentication, invitations, the global owner-scope pattern
 

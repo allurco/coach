@@ -1,7 +1,14 @@
 # ADR 0004 — Layer-owned Filament UI lives inside the layer
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by [ADR 0013](./0013-headless-multi-surface-coach-brain.md))
 - **Date:** 2026-05-27
+
+> **Amendment (2026-12-24, ADR 0013):** The Filament web panel is now
+> **frozen as legacy UI** while Coach transitions to a headless,
+> API-first multi-Surface Coach Brain. Do not add new product Filament
+> pages; new layer-owned capabilities ship as versioned HTTP APIs
+> (`/api/v1/*` and `/api/v1/packs/<pack>/*`) inside each owning layer,
+> preserving the same vertical-slice deletion boundary.
 
 ## Context
 
