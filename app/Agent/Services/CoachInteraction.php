@@ -3,12 +3,12 @@
 namespace App\Agent\Services;
 
 use App\Agent\Agents\CoachAgent;
+use App\Agent\Enums\ModelSlot;
 use App\Models\User;
 use App\Services\PlaceholderRenderer;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\Files\Document;
 use Laravel\Ai\Files\Image;
 use Laravel\Ai\Streaming\Events\TextDelta;
@@ -40,6 +40,8 @@ use Laravel\Ai\Streaming\Events\ToolResult;
  */
 class CoachInteraction
 {
+    public function __construct(protected ?AiProviderResolver $providerResolver = null) {}
+
     /**
      * @param  array<Document|Image>  $documents
      */
@@ -51,7 +53,7 @@ class CoachInteraction
         ?int $activeGoalId = null,
         ?Closure $onChunk = null,
         string $promptPrefix = '',
-        string $modelKey = 'background',
+        ModelSlot|string $modelKey = ModelSlot::Background,
     ): InteractionResult {
         // Authenticate once so Action/Memory/Budget global scopes apply
         // for the duration of any tools the agent fires.
@@ -60,10 +62,10 @@ class CoachInteraction
         $coach = $this->buildAgent($user, $conversationId, $activeGoalId);
 
         $fullPrompt = $promptPrefix === '' ? $promptText : $promptPrefix.$promptText;
-        $model = (string) config("coach.models.{$modelKey}", $modelKey);
+        $target = ($this->providerResolver ?? app(AiProviderResolver::class))->resolve($user, $modelKey);
 
         ['text' => $accumulated, 'tools' => $toolActivity, 'streamText' => $streamText, 'conversationId' => $convId]
-            = $this->streamOnePass($coach, $fullPrompt, $documents, $onChunk, $model, $conversationId);
+            = $this->streamOnePass($coach, $fullPrompt, $documents, $onChunk, $target, $conversationId);
 
         $rawText = trim($accumulated !== '' ? $accumulated : (string) ($streamText ?? ''));
         $retried = false;
@@ -89,7 +91,7 @@ class CoachInteraction
                 .'call ListActions.';
 
             ['text' => $retryAccumulated, 'tools' => $retryTools, 'streamText' => $retryStreamText, 'conversationId' => $convId]
-                = $this->streamOnePass($coach, $retryPrompt, [], $onChunk, $model, $convId);
+                = $this->streamOnePass($coach, $retryPrompt, [], $onChunk, $target, $convId);
 
             $accumulated = $retryAccumulated;
             $toolActivity = array_merge($toolActivity, $retryTools);
@@ -186,7 +188,7 @@ class CoachInteraction
         string $promptText,
         array $documents,
         ?Closure $onChunk,
-        string $model,
+        ModelTarget $target,
         ?string $conversationId,
     ): array {
         $accumulated = '';
@@ -226,8 +228,7 @@ class CoachInteraction
         $stream = $coach->stream(
             $promptText,
             attachments: $documents,
-            provider: Lab::Gemini,
-            model: $model,
+            provider: $target->providers,
         );
 
         foreach ($stream as $event) {

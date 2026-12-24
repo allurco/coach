@@ -170,6 +170,7 @@ return [
         'prefix' => 'Error: ',
         'truncated_warning' => '_(response cut off mid-thought — try again)_',
         'narrated_no_tool' => '_(the coach said it did this but did not run the tool — say "do it again" to retry)_',
+        'ai_not_configured' => 'No AI provider is configured. Add a BYOK provider key in Settings or configure an instance API key.',
     ],
 
     'recap' => [

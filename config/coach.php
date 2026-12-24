@@ -57,13 +57,42 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Gemini models
+    | Secret vault encryption key (ADR 0012)
     |--------------------------------------------------------------------------
     |
-    | Two slots so we can use a more reliable model for the interactive
-    | Filament chat (where multi-tool turns can hallucinate or truncate
-    | on flash) and a cheap/fast model for the cron pings + email reply
-    | flows where responses are short and single-shot.
+    | Optional dedicated key for encrypting SecureCredential payloads
+    | (base64:... format). Falls back to APP_KEY when left empty.
+    |
+    */
+    'vault' => [
+        'key' => env('COACH_VAULT_KEY'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI provider routing & failover (ADR 0008)
+    |--------------------------------------------------------------------------
+    |
+    | Instance-level fallback used when a user has no enabled BYOK profiles
+    | in `user_ai_providers`. `failover` may map provider names to explicit
+    | `['interactive' => ..., 'background' => ...]` models.
+    |
+    */
+    'ai' => [
+        'default_provider' => env('COACH_AI_PROVIDER', env('AI_DEFAULT_PROVIDER', 'gemini')),
+        'fallback_to_env' => env('COACH_AI_FALLBACK_TO_ENV', true),
+        'allow_local_urls' => env('COACH_ALLOW_LOCAL_AI_URLS', false),
+        'failover' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Default model slots
+    |--------------------------------------------------------------------------
+    |
+    | Two abstract slots so we can use a more reliable model for interactive
+    | multi-tool chat turns and a fast, low-cost model for cron pings and
+    | email replies.
     |
     */
     'models' => [
