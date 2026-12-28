@@ -1,7 +1,15 @@
 # ADR 0007 — Chat-centric Workspace; Tools are pack-contributed Livewire components
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by [ADR 0013](./0013-headless-multi-surface-coach-brain.md))
 - **Date:** 2026-05-28
+
+> **Amendment (2026-12-24, ADR 0013):** The Goals start screen →
+> per-Goal **Workspace** + pack-contributed **ToolRegistry** UX model
+> remains canonical across Visual Surfaces, but Tools are no longer
+> Livewire-only components. `ToolRegistry` now publishes versioned API
+> endpoint metadata and optional declarative UI schemas for Visual
+> Surfaces (Next.js Web and future native apps), while existing Livewire
+> Tool components remain frozen for the legacy Filament Workspace.
 
 ## Context
 

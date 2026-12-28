@@ -1,7 +1,12 @@
 # ADR 0011 — Agent Computer: Isolated Per-User Execution Runtime (Coach Cloud & Own VPS)
 
-- **Status:** Proposed
+- **Status:** Proposed (UI delivery refined by [ADR 0013](./0013-headless-multi-surface-coach-brain.md))
 - **Date:** 2026-12-23
+
+> **Note (2026-12-24, ADR 0013):** Computer setup, autonomy controls,
+> audit logs, and Browser Handoff (`noVNC`) sessions ship via the Coach
+> Brain HTTP/SSE API (`/api/v1/computer/*`) for Trusted Visual Surfaces
+> rather than a new Filament settings page.
 
 ## Context
 

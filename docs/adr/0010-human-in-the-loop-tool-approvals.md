@@ -1,7 +1,12 @@
 # ADR 0010 — Human-in-the-Loop Tool Approvals via `Approvable`
 
-- **Status:** Proposed
+- **Status:** Proposed (UI delivery refined by [ADR 0013](./0013-headless-multi-surface-coach-brain.md))
 - **Date:** 2026-12-23
+
+> **Note (2026-12-24, ADR 0013):** Approval Cards and pause/resume
+> workflows ship via the Coach Brain HTTP/SSE API (`/api/v1/*`) and
+> cross-Surface escalation for Trusted Visual Surfaces rather than new
+> Livewire/Filament components.
 
 ## Context
 

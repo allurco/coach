@@ -1,7 +1,11 @@
 # ADR 0012 — Secure Credential Cards (Zero-LLM-Exposure Secret Vault)
 
-- **Status:** Proposed
+- **Status:** Proposed (UI delivery refined by [ADR 0013](./0013-headless-multi-surface-coach-brain.md))
 - **Date:** 2026-12-23
+
+> **Note (2026-12-24, ADR 0013):** Secure Cards ship via the write-only
+> Coach Brain HTTP/SSE API (`/api/v1/credentials/*`) enforced for
+> Trusted Visual Surfaces rather than new Livewire/Filament components.
 
 ## Context
 

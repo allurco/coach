@@ -1,7 +1,13 @@
 # ADR 0005 — Shared UI between layers lives as a Livewire component in `app/Livewire/`
 
-- **Status:** Accepted (amended by [ADR 0007](./0007-chat-centric-workspace-and-tool-contribution.md))
+- **Status:** Accepted (amended by [ADR 0007](./0007-chat-centric-workspace-and-tool-contribution.md) and [ADR 0013](./0013-headless-multi-surface-coach-brain.md))
 - **Date:** 2026-05-27
+
+> **Amendment (2026-12-24, ADR 0013):** The Filament/Livewire web UI is
+> now **frozen as legacy UI**. Keep existing `app/Livewire/` components
+> working until the standalone Next.js Web Surface reaches parity, but
+> do not add new product UI in Livewire — new visual interfaces live in
+> dedicated Visual Surfaces consuming `/api/v1/*`.
 
 > **Amendment (2026-05-28, ADR 0007):** The original motivation below was
 > that `PlanFlyout` is shared between **two host pages** — the Coach chat

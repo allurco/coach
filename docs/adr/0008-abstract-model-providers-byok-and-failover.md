@@ -1,7 +1,11 @@
 # ADR 0008 — Abstract Model/Provider Layer, Per-User BYOK, Failover, and Agent Hardening
 
-- **Status:** Proposed
+- **Status:** Proposed (UI delivery refined by [ADR 0013](./0013-headless-multi-surface-coach-brain.md))
 - **Date:** 2026-12-23
+
+> **Note (2026-12-24, ADR 0013):** BYOK Provider Profile configuration
+> ships via the Coach Brain HTTP API (`/api/v1/ai-providers`) for
+> Trusted Visual Surfaces rather than a new Filament settings page.
 
 ## Context
 
