@@ -3,13 +3,14 @@
 namespace App\Console\Commands;
 
 use App\Agent\Agents\CoachAgent;
+use App\Agent\Enums\ModelSlot;
+use App\Agent\Services\AiProviderResolver;
 use App\Mail\CoachPing;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
-use Laravel\Ai\Enums\Lab;
 
 #[Signature('coach:weekly-briefing {--user= : User ID (defaults to first user)} {--dry : Print result instead of sending email}')]
 #[Description('Recap semanal: o que foi feito, o que falta, foco da próxima semana')]
@@ -53,7 +54,8 @@ class CoachWeeklyBriefing extends Command
 
         try {
             $coach = (new CoachAgent)->forUser($user);
-            $response = $coach->prompt($prompt, provider: Lab::Gemini, model: 'gemini-2.5-flash');
+            $target = app(AiProviderResolver::class)->resolve($user, ModelSlot::Background);
+            $response = $coach->prompt($prompt, provider: $target->providers);
 
             $body = trim((string) $response);
             $conversationId = $coach->currentConversation();

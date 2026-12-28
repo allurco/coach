@@ -3,6 +3,8 @@
 namespace App\Domains\Finance\Console\Commands;
 
 use App\Agent\Agents\CoachAgent;
+use App\Agent\Enums\ModelSlot;
+use App\Agent\Services\AiProviderResolver;
 use App\Domains\Finance\Models\Budget;
 use App\Mail\BudgetReminder;
 use App\Models\Goal;
@@ -13,7 +15,6 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Laravel\Ai\Enums\Lab;
 use Throwable;
 
 #[Signature('coach:monthly-budget-reminder {--user= : Send only for this user id} {--dry : Print result instead of sending email}')]
@@ -98,13 +99,13 @@ class CoachMonthlyBudgetReminder extends Command
             $prompt = $this->buildPrompt($kind, $financeGoal, $latestBudget);
 
             $coach = (new CoachAgent)->forUser($user)->forGoal($financeGoal?->id);
+            $target = app(AiProviderResolver::class)->resolve($user, ModelSlot::Background);
 
             // Localize the rendering: the agent's prompt uses the user's
             // own language so the email body matches user.locale.
             $body = trim((string) $coach->prompt(
                 $prompt,
-                provider: Lab::Gemini,
-                model: config('coach.models.background'),
+                provider: $target->providers,
             ));
 
             if ($body === '') {

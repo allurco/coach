@@ -170,6 +170,7 @@ return [
         'prefix' => 'Erro: ',
         'truncated_warning' => '_(resposta interrompida no meio — tenta de novo)_',
         'narrated_no_tool' => '_(o coach narrou mas não executou de fato — manda "faz isso de novo" pra ele insistir)_',
+        'ai_not_configured' => 'Nenhum provedor de IA configurado. Adiciona uma chave BYOK nas configurações ou configura uma chave da instância.',
     ],
 
     'recap' => [
