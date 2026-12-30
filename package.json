@@ -20,6 +20,6 @@
         "lightningcss-linux-x64-gnu": "^1.29.1"
     },
     "devDependencies": {
-        "@fontsource/instrument-sans": "^5.2.8"
+        "@fontsource/instrument-sans": "^6.0.0"
     }
 }
